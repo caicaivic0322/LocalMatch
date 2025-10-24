@@ -1,0 +1,81 @@
+name: localmatch-ci
+
+on:
+  push:
+    paths:
+      - 'apps/localmatch/**'
+  pull_request:
+    paths:
+      - 'apps/localmatch/**'
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18]
+        python: ['3.11']
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install backend deps
+        run: |
+          cd apps/localmatch/backend
+          pip install -r requirements.txt
+      - name: Install mobile deps
+        run: |
+          cd apps/localmatch/mobile
+          npm install
+      - name: Lint backend
+        run: |
+          cd apps/localmatch/backend
+          ruff app
+      - name: Lint mobile
+        run: |
+          cd apps/localmatch/mobile
+          npm run lint
+      - name: Typecheck backend
+        run: |
+          cd apps/localmatch/backend
+          pyright app
+      - name: Typecheck mobile
+        run: |
+          cd apps/localmatch/mobile
+          npm run typecheck
+      - name: Backend tests
+        run: |
+          cd apps/localmatch/backend
+          pytest
+      - name: Mobile tests
+        run: |
+          cd apps/localmatch/mobile
+          npm test -- --watchAll=false
+      - name: SAST
+        run: |
+          pip install bandit pip-audit
+          bandit -r apps/localmatch/backend/app || true
+          pip-audit -r apps/localmatch/backend/requirements.txt || true
+      - name: Dependency audit (npm)
+        run: |
+          cd apps/localmatch/mobile
+          npm audit --omit=dev || true
+      - name: Docker build
+        run: |
+          cd apps/localmatch
+          docker build -t localmatch-api:ci backend
+      - name: Sign image (dry-run)
+        run: echo "cosign sign $REGISTRY_URL/$REGISTRY_NAMESPACE/localmatch-api:ci"
+        env:
+          REGISTRY_URL: ${{ secrets.REGISTRY_URL || 'registry.localmatch.test' }}
+          REGISTRY_NAMESPACE: localmatch
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Validate OpenAPI
+        run: echo 'TODO: openapi validation placeholder'

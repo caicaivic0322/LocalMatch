@@ -1,0 +1,35 @@
+{
+  "name": "localmatch-mobile",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@react-navigation/native": "^6.1.8",
+    "@react-navigation/native-stack": "^6.9.13",
+    "@tanstack/react-query": "^4.35.3",
+    "axios": "^1.6.8",
+    "react": "18.2.0",
+    "react-native": "0.73.0",
+    "zustand": "4.4.4",
+    "@react-native-async-storage/async-storage": "^1.21.0"
+  },
+  "devDependencies": {
+    "@types/jest": "29.5.5",
+    "@types/react": "18.2.21",
+    "@types/react-native": "latest",
+    "@typescript-eslint/eslint-plugin": "6.13.1",
+    "@typescript-eslint/parser": "6.13.1",
+    "eslint": "8.55.0",
+    "jest": "29.7.0",
+    "react-test-renderer": "18.2.0",
+    "ts-jest": "29.1.1",
+    "typescript": "5.2.2"
+  }
+}

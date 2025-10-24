@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+node_modules/
+dist/
+build/
+.expo/
+*.log
+db_data/
+minio_data/
+grafana_data/
+coverage/
+.DS_Store

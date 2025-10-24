@@ -1,0 +1,35 @@
+{
+  "title": "LocalMatch Overview",
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Verification Requests",
+      "targets": [
+        {
+          "expr": "auth_verification_requests_total"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "graph",
+      "title": "Chat Delivery Latency",
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(chat_message_delivery_seconds_bucket[5m])) by (le))"
+        }
+      ],
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 4
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2017",
+    "module": "commonjs",
+    "jsx": "react-native",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["jest", "react-native"],
+    "baseUrl": "./src"
+  },
+  "include": ["src", "__tests__"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,89 @@
+version: '3.9'
+services:
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env.example
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ../backend/app:/app/app
+    ports:
+      - "8000:8000"
+
+  websocket:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    command: uvicorn app.websocket.chat:router --factory --host 0.0.0.0 --port 8001
+    env_file:
+      - ../.env.example
+    depends_on:
+      - redis
+    ports:
+      - "8001:8001"
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: localmatch
+      POSTGRES_USER: localmatch
+      POSTGRES_PASSWORD: changeme
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: localmatch
+      MINIO_ROOT_PASSWORD: changeme
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  otel-collector:
+    image: otel/opentelemetry-collector
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ../observability/otel-collector-config.yaml:/etc/otel/config.yaml
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ../observability/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana-oss
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../observability/grafana-dashboard.json:/etc/grafana/provisioning/dashboards/localmatch.json
+    ports:
+      - "3000:3000"
+
+  loki:
+    image: grafana/loki
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ../observability/loki-config.yaml:/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+
+volumes:
+  db_data:
+  minio_data:
+  grafana_data:
